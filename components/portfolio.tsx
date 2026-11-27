@@ -87,6 +87,15 @@ export default function Portfolio() {
 
   const visibleProjects = projects.filter((project) => filter === "Todo" || project.category === filter)
   const filterCounts = { "Todo": "06", "Web & Apps": "05", "Audiovisual & Motion": "01" }
+  const [heroSlide, setHeroSlide] = useState(0)
+
+  const heroSlides = projects.map((project) => ({
+    id: project.id,
+    image: project.image!,
+    title: project.title,
+    url: project.url,
+    category: project.category,
+  }))
 
   useEffect(() => {
     const timeout = window.setTimeout(() => {
@@ -105,7 +114,36 @@ export default function Portfolio() {
     <AnimatePresence>{intro && <motion.div className="intro-screen" initial={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }}><div className="intro-content"><span className="intro-mark">v<span>.</span></span><motion.div className="intro-line" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.6, ease: "easeInOut", delay: 0.1 }} /><span className="intro-label" style={{ opacity: introComplete ? 1 : 0, transition: "opacity 0.4s ease 0.6s" }}>VÍCTOR DÍAZ</span></div><button className="intro-skip" onClick={() => { setIntro(false); setIntroComplete(true) }}>ENTRAR <ArrowRight size={14} /></button></motion.div>}</AnimatePresence>
     <header className="site-header"><BrandMark /><nav className="desktop-nav" aria-label="Navegación principal">{navItems.map((item) => <a key={item.id} href={`#${item.id}`} className={activeSection === item.id ? "nav-active" : ""}>{item.label}{activeSection === item.id && <motion.span layoutId="nav-indicator" className="nav-indicator" />}</a>)}</nav><div className="header-actions"><span className="availability"><i /> DISPONIBLE PARA PROYECTOS</span><button className="theme-toggle" aria-label={dark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"} onClick={() => setDark(!dark)}>{dark ? <Sun size={16} /> : <Moon size={16} />}</button><a href="#contacto" className="header-contact">HABLEMOS <ArrowUpRight size={14} /></a></div></header>
     <main>
-      <section className="hero section-wrap" id="inicio"><div className="hero-copy"><motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.45 }} className="hero-intro"><span className="eyebrow">DISEÑO + CÓDIGO + NARRATIVA</span><span className="hero-location">ARAGUA, VENEZUELA / TRABAJO GLOBAL</span></motion.div><motion.h1 style={{ y: heroY }} initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.38, duration: 0.55 }}>Hago que las<br /><span className="headline-outline">ideas</span> se <span className="headline-accent">sientan.</span></motion.h1><motion.div className="hero-bottom" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.62 }}><p>Desarrollo web full-stack y producción audiovisual. Creo experiencias digitales con <strong>estructura, carácter y una historia que contar.</strong></p><div className="hero-ctas"><a className="button-primary" href="#proyectos">VER PROYECTOS <ArrowDownRight size={16} /></a><a className="button-text" href="#contacto">CUÉNTAME TU IDEA <ArrowUpRight size={15} /></a></div></motion.div></div><motion.div className="hero-visual" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.38, duration: 0.6 }}><Image src="/portfolio-still.png" alt="Arquitectura brutalista iluminada por un haz azul al anochecer" fill priority sizes="(max-width: 800px) 100vw, 46vw" className="hero-photo" /><div className="visual-shade" /><span className="visual-coordinate">ARAGUA<br />VENEZUELA</span><span className="visual-index">FIG. 01 — MIRAR DISTINTO</span><span className="visual-sticker"><span>DESDE</span><strong>0 → 1</strong><span>CON INTENCIÓN</span></span><span className="visual-cross cross-one">+</span><span className="visual-cross cross-two">+</span></motion.div><div className="hero-footnote"><span>SCROLL PARA EXPLORAR <ArrowDown size={13} /></span><span>INDEPENDIENTE · VENEZUELA</span></div></section>
+      <section className="hero section-wrap" id="inicio"><div className="hero-copy"><motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.45 }} className="hero-intro"><span className="eyebrow">DISEÑO + CÓDIGO + NARRATIVA</span><span className="hero-location">ARAGUA, VENEZUELA / TRABAJO GLOBAL</span></motion.div><motion.h1 style={{ y: heroY }} initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.38, duration: 0.55 }}>Hago que las<br /><span className="headline-outline">ideas</span> se <span className="headline-accent">sientan.</span></motion.h1><motion.div className="hero-bottom" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.62 }}><p>Desarrollo web full-stack y producción audiovisual. Creo experiencias digitales con <strong>estructura, carácter y una historia que contar.</strong></p><div className="hero-ctas"><a className="button-primary" href="#proyectos">VER PROYECTOS <ArrowDownRight size={16} /></a><a className="button-text" href="#contacto">CUÉNTAME TU IDEA <ArrowUpRight size={15} /></a></div></motion.div></div><motion.div className="hero-visual-slider" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.38, duration: 0.6 }}>
+  <div className="slider-track">
+    {heroSlides.map((slide, i) => (
+      <motion.div
+        key={slide.id}
+        className={`slider-slide ${i === heroSlide ? "active" : ""}`}
+        initial={{ opacity: 0, x: 20 }}
+        animate={{ opacity: 1, x: 0 }}
+        exit={{ opacity: 0, x: -20 }}
+        transition={{ duration: 0.4 }}
+      >
+        <a href={slide.url} target="_blank" rel="noopener noreferrer" className="slider-link">
+          <Image src={slide.image} alt={`Vista previa de ${slide.title}`} fill className="slider-image" sizes="(max-width: 800px) 100vw, 46vw" />
+          <div className="slider-overlay" />
+          <div className="slider-caption">
+            <span className="slider-category">{slide.category}</span>
+            <h3>{slide.title}</h3>
+          </div>
+        </a>
+      </motion.div>
+    ))}
+  </div>
+  <div className="slider-dots">
+    {heroSlides.map((_, i) => (
+      <button key={i} className={`slider-dot ${i === heroSlide ? "active" : ""}`} onClick={() => setHeroSlide(i)} />
+    ))}
+  </div>
+  <button className="slider-arrow slider-prev" onClick={() => setHeroSlide((prev) => (prev === 0 ? heroSlides.length - 1 : prev - 1))}>‹</button>
+  <button className="slider-arrow slider-next" onClick={() => setHeroSlide((next) => (next === heroSlides.length - 1 ? 0 : next + 1))}>›</button>
+</motion.div><div className="hero-footnote"><span>SCROLL PARA EXPLORAR <ArrowDown size={13} /></span><span>INDEPENDIENTE · VENEZUELA</span></div></section>
       <section className="projects-section section-wrap" id="proyectos"><div className="section-heading"><div><span className="eyebrow section-label">01 — SELECCIÓN 2024 / 25</span><h2>Trabajo <em>reciente.</em></h2></div><p>Dos disciplinas, una misma obsesión: hacer que cada detalle importe.</p></div><div className="filter-row" role="tablist" aria-label="Filtrar proyectos">{filters.map((item) => <motion.button role="tab" aria-selected={filter === item} key={item} className={`filter-pill ${filter === item ? "selected" : ""}`} onClick={() => setFilter(item)} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.96 }} transition={{ duration: 0.2 }}>{filter === item && <motion.span layoutId="filter-indicator" className="filter-indicator" transition={{ type: "spring", stiffness: 380, damping: 30 }} />}<span>{item}</span><span className="filter-count">{filterCounts[item]}</span></motion.button>)}</div><motion.div layout className="project-grid"><AnimatePresence mode="popLayout">{visibleProjects.map((project, index) => <ProjectCard project={project} index={index} key={project.id} />)}</AnimatePresence></motion.div><div className="projects-foot"><span>01—06 / PROYECTOS SELECCIONADOS</span><span>ACTUALIZADO · MAYO 2025</span></div></section>
       <section className="videos-section section-wrap" id="videos"><div className="section-heading"><div><span className="eyebrow section-label">04 — CONTENIDO AUDIOVISUAL</span><h2>Trabajo en <em>movimiento.</em></h2></div><p>Piezas de barbería y odontología producidas para redes sociales y clientes.</p></div><div className="video-grid">{videos.map((video) => <div className="video-card" key={video.id}><video src={video.src} className="video-thumb" loop muted playsInline preload="auto" /><div className="video-info"><span className="video-category">{video.category}</span><h3>{video.title}</h3></div></div>)}</div></section>
       <section className="approach-section section-wrap" id="enfoque"><div className="approach-top"><span className="eyebrow section-label">02 — CÓMO LO VEO</span><span className="approach-symbol">( ∴ )</span></div><div className="approach-content"><h2>El código da<br />forma. La imagen<br /><em>deja huella.</em></h2><div className="approach-aside"><p>Me muevo entre el detalle técnico y la intuición visual. No son dos mundos: son dos maneras de resolver la misma pregunta.</p><div className="approach-rule" /><div className="approach-principles"><div><span>01</span><p>Menos ruido.<br /><strong>Más intención.</strong></p></div><div><span>02</span><p>Lo funcional<br /><strong>también emociona.</strong></p></div></div><a href="#contacto" className="text-link">MI FORMA DE TRABAJAR <ArrowUpRight size={16} /></a></div></div><div className="approach-stamp"><span>BUEN TRABAJO</span><strong>SE NOTA</strong><span>EN LO QUE NO SE VE</span></div></section>

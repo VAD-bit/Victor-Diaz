@@ -128,6 +128,23 @@ a { color: inherit; text-decoration: none; }
 .dialog-backdrop { position: fixed; inset: 0; z-index: 50; background: #11130fc4; display: flex; justify-content: flex-end; }
 .project-dialog { position: relative; height: 100%; width: min(580px, 100%); overflow-y: auto; background: var(--paper); padding: 72px 46px 45px; border-left: 1px solid var(--line); }
 .dialog-close { position: absolute; top: 23px; right: 25px; }.project-dialog h2 { font-size: clamp(42px, 5vw, 64px); line-height: .95; letter-spacing: -.07em; margin: 14px 0 25px; }.dialog-image { height: 255px; position: relative; overflow: hidden; border: 1px solid var(--line); }.dialog-image img { object-fit: cover; }.dialog-description { font-family: var(--serif); font-size: 19px; line-height: 1.5; margin: 25px 0; }.dialog-meta { display: grid; grid-template-columns: .7fr 1.3fr; gap: 20px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 18px 0; margin-bottom: 25px; }.dialog-meta p { font-size: 12px; margin: 10px 0 0; }.tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }.tech-tag { border: 1px solid var(--line); padding: 6px 8px; font-size: 9px; }.intro-screen { position: fixed; inset: 0; z-index: 100; background: var(--ink); color: var(--paper); display: flex; flex-direction: column; align-items: center; justify-content: center; }.intro-mark { font-family: var(--serif); font-size: 94px; line-height: 1; letter-spacing: -.1em; }.intro-line { height: 1px; width: 90px; margin-top: 22px; background: var(--accent); transform-origin: left; }.intro-content { display: flex; flex-direction: column; align-items: center; gap: 16px; }.intro-label { font-family: var(--serif); font-size: 32px; letter-spacing: -.04em; color: var(--paper); opacity: 0; }.intro-skip { position: absolute; bottom: 35px; right: 5%; color: var(--paper); background: transparent; border: 0; display: flex; align-items: center; gap: 8px; font-size: 9px; letter-spacing: .12em; cursor: pointer; }
+.hero-visual-slider { position: relative; width: 100%; height: 445px; overflow: hidden; border: 1px solid var(--ink); background: #454640; }
+.slider-track { display: flex; width: 100%; height: 100%; position: relative; }
+.slider-slide { min-width: 100%; height: 100%; position: relative; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: transform 0.4s ease; }
+.slider-link { position: relative; width: 100%; height: 100%; display: block; overflow: hidden; }
+.slider-image { width: 100%; height: 100%; object-fit: cover; object-position: center; filter: saturate(.82); transition: transform 0.6s ease; }
+.slider-slide:hover .slider-image { transform: scale(1.05); }
+.slider-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, #1013102b 0%, transparent 32%, transparent 65%, #11140fd1 100%); z-index: 1; }
+.slider-caption { position: absolute; bottom: 20px; left: 20px; z-index: 2; color: white; pointer-events: none; }
+.slider-category { font-size: 8px; letter-spacing: .13em; text-transform: uppercase; display: block; margin-bottom: 4px; opacity: .9; }
+.slider-caption h3 { font-size: clamp(24px, 3vw, 32px); margin: 0; font-weight: 700; line-height: 1.2; text-shadow: 0 2px 8px rgba(0,0,0,.4); }
+.slider-dots { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 10; display: flex; gap: 8px; }
+.slider-dot { width: 8px; height: 8px; border-radius: 50%; border: 1px solid rgba(255,255,255,.6); background: rgba(255,255,255,.3); cursor: pointer; transition: all .2s; padding: 0; }
+.slider-dot.active { background: var(--accent); border-color: var(--accent); width: 24px; border-radius: 4px; }
+.slider-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 10; width: 40px; height: 40px; border: 1px solid rgba(255,255,255,.5); background: rgba(0,0,0,.4); color: white; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: bold; transition: all .2s; }
+.slider-arrow:hover { background: var(--accent); border-color: var(--accent); }
+.slider-prev { left: 14px; }
+.slider-next { right: 14px; }
 .videos-section { padding: 95px 0 110px; border-top: 1px solid var(--line); }
 .video-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
 .video-card { position: relative; border: 1px solid var(--line); overflow: hidden; background: var(--ink); cursor: pointer; transition: transform .2s, border-color .2s; }
