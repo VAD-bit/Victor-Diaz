@@ -170,31 +170,34 @@ export default function Portfolio() {
     <header className="site-header"><BrandMark /><nav className="desktop-nav" aria-label="Navegación principal">{navItems.map((item) => <a key={item.id} href={`#${item.id}`} className={activeSection === item.id ? "nav-active" : ""}>{item.label}{activeSection === item.id && <motion.span layoutId="nav-indicator" className="nav-indicator" />}</a>)}</nav><div className="header-actions"><span className="availability"><i /> DISPONIBLE PARA PROYECTOS</span><button className="theme-toggle" aria-label={dark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"} onClick={() => setDark(!dark)}>{dark ? <Sun size={16} /> : <Moon size={16} />}</button><a href="#contacto" className="header-contact">HABLEMOS <ArrowUpRight size={14} /></a></div></header>
     <main>
       <section className="hero section-wrap" id="inicio"><div className="hero-copy"><motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.45 }} className="hero-intro"><span className="eyebrow">DISEÑO + CÓDIGO + NARRATIVA</span><span className="hero-location">ARAGUA, VENEZUELA / TRABAJO GLOBAL</span></motion.div><motion.h1 style={{ y: heroY }} initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.38, duration: 0.55 }}>Hago que las<br /><span className="headline-outline">ideas</span> se <span className="headline-accent">sientan.</span></motion.h1><motion.div className="hero-bottom" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.62 }}><p>Desarrollo web full-stack y producción audiovisual. Creo experiencias digitales con <strong>estructura, carácter y una historia que contar.</strong></p><div className="hero-ctas"><a className="button-primary" href="#proyectos">VER PROYECTOS <ArrowDownRight size={16} /></a><a className="button-text" href="#contacto">CUÉNTAME TU IDEA <ArrowUpRight size={15} /></a></div></motion.div></div><motion.div className="hero-visual-slider" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.38, duration: 0.6 }}>
-  <div className="slider-track">
-    {videoSlides.map((video, i) => (
-      <div
-        key={video.id}
-        className={`slider-slide ${i === heroVideoIndex ? "active" : ""}`}
-        style={{ width: "100%", height: "100%" }}
-      >
-        <video
-          ref={(el) => { if (el) heroVideoRef.current = el }}
-          src={video.src}
-          className="video-thumb"
-          playsInline
-          muted
-          autoPlay
-          loop
-          onPlay={() => { setHeroVideoPlaying(true); toggleVideo(video.id) }}
-          onPause={() => { setHeroVideoPlaying(false) }}
-        />
-        {heroVideoPlaying && heroVideoRef.current && heroVideoRef.current.paused && (
-          <div className="video-play-overlay" aria-label={`Reproducir ${video.title}`}>
-            <Play size={24} fill="currentColor" />
-          </div>
-        )}
-      </div>
-    ))}
+  <div className="slider-track" style={{ transform: `translateX(-${heroVideoIndex * 100}%)` }}>
+    {videoSlides.map((video, i) => {
+      const isActive = i === heroVideoIndex
+      return (
+        <div
+          key={video.id}
+          className={`slider-slide ${isActive ? "active" : ""}`}
+          style={{ width: "100%", height: "100%" }}
+        >
+          <video
+            ref={(el) => { if (el && isActive) heroVideoRef.current = el }}
+            src={video.src}
+            className="video-thumb"
+            playsInline
+            muted={!isActive}
+            autoPlay={isActive}
+            loop
+            onPlay={() => { if (isActive) { setHeroVideoPlaying(true); toggleVideo(video.id) } }}
+            onPause={() => { if (isActive) setHeroVideoPlaying(false) }}
+          />
+          {heroVideoPlaying && heroVideoRef.current && heroVideoRef.current.paused && (
+            <div className="video-play-overlay" aria-label={`Reproducir ${video.title}`}>
+              <Play size={24} fill="currentColor" />
+            </div>
+          )}
+        </div>
+      )
+    })}
   </div>
   <div className="slider-dots">
     {videoSlides.map((_, i) => (
