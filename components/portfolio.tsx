@@ -92,7 +92,7 @@ export default function Portfolio() {
   const clients = [
     { name: "OdontoSonrisas Plus", handle: "odontosonrisas_plus", bio: "Odontología", image: "/clientes/odontosonrisas-plus.jpg" },
     { name: "Naimi/Uñas lindas maracay", handle: "dakotas.mcy", bio: "Uñas lindas Maracay", image: "/clientes/dakotas-mcy.jpg" },
-    { name: "Panda Barber | Barbería & Tattoo Maracay", handle: "pandabarberestudio", bio: "Barbería & Tattoo", image: "/clientes/pandabarberestudio.jpg" },
+    { name: "Panda Barber | Barbería & Tattoo Maracay", handle: "pandabarberestudio", bio: "Barbería & Tattoo", image: "/clientes/pandabarber.png" },
     { name: "Match Lingerie", handle: "matchlingerie_", bio: "Lencería", image: "/clientes/matchlingerie.jpg" },
     { name: "Dientes Sanos | Clínica Odontológica Maracay San Jacinto", handle: "dientes_sanos", bio: "Clínica Odontológica", image: "/clientes/dientes-sanos.jpg" },
     { name: "Reality Shop VE", handle: "realityshop.ve", bio: "Inmobiliaria", image: "/clientes/realityshop-ve.jpg" },
