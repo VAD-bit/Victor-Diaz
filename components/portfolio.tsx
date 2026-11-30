@@ -86,44 +86,14 @@ export default function Portfolio() {
   const heroY = useTransform(scrollYProgress, [0, 0.5], [0, shouldReduceMotion ? 0 : 80])
 
   const visibleProjects = projects.filter((project) => filter === "Todo" || project.category === filter)
-  // Slides de video para el hero - usan los videos del portafolio
-  const [heroVideoIndex, setHeroVideoIndex] = useState(0)
-  const [heroVideoPlaying, setHeroVideoPlaying] = useState(false)
-  const heroVideoRef = useRef<HTMLVideoElement>(null)
-  const [heroAutoPlay, setHeroAutoPlay] = useState(true)
-
-  // Efecto: autoplay timer de 2 segundos
-  useEffect(() => {
-    if (!heroAutoPlay) return
-    const timer = setInterval(() => {
-      setHeroVideoIndex((prev) => (prev === videos.length - 1 ? 0 : prev + 1))
-    }, 2000)
-    return () => clearInterval(timer)
-  }, [heroAutoPlay])
-
-  // Cuando el video del hero termina de reproducirse, avanzar automatico
-  useEffect(() => {
-    if (!heroVideoPlaying || !heroVideoRef.current) return
-    heroVideoRef.current.onended = () => {
-      setHeroVideoIndex((prev) => (prev === videos.length - 1 ? 0 : prev + 1))
-    }
-    return () => {
-      if (heroVideoRef.current) {
-        heroVideoRef.current.onended = null
-      }
-    }
-  }, [heroVideoPlaying])
-
-  // Slides de video para el hero - mapeamos los videos disponibles
-  const videoSlides = videos.map((video, i) => ({
-    id: video.id,
-    title: video.title,
-    category: video.category,
-    src: video.src,
-    key: video.id,
-  }))
-
   const filterCounts = { "Todo": "06", "Web & Apps": "05", "Audiovisual & Motion": "01" }
+
+  // Clientes de Instagram - banners del hero
+  const clients = [
+    { name: "OdontoSonrisas Plus", handle: "odontosonrisas_plus", bio: "Odontología", image: "/clientes/odontosonrisas-plus.jpg" },
+    { name: "Naimi/Uñas lindas maracay", handle: "dakotas.mcy", bio: "Uñas lindas Maracay", image: "/clientes/dakotas-mcy.jpg" },
+    { name: "Panda Barber | Barbería & Tattoo Maracay", handle: "pandabarberestudio", bio: "Barbería & Tattoo", image: "/clientes/pandabarberestudio.jpg" },
+  ]
   const [heroSlide, setHeroSlide] = useState(0)
   const videoRefs = useRef<Record<string, HTMLVideoElement>>({})
   const [pausedIds, setPausedIds] = useState(new Set(videos.map((v) => v.id)))
@@ -169,44 +139,36 @@ export default function Portfolio() {
     <AnimatePresence>{intro && <motion.div className="intro-screen" initial={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }}><div className="intro-content"><span className="intro-mark">v<span>.</span></span><motion.div className="intro-line" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.6, ease: "easeInOut", delay: 0.1 }} /><span className="intro-label" style={{ opacity: introComplete ? 1 : 0, transition: "opacity 0.4s ease 0.6s" }}>VÍCTOR DÍAZ</span></div><button className="intro-skip" onClick={() => { setIntro(false); setIntroComplete(true) }}>ENTRAR <ArrowRight size={14} /></button></motion.div>}</AnimatePresence>
     <header className="site-header"><BrandMark /><nav className="desktop-nav" aria-label="Navegación principal">{navItems.map((item) => <a key={item.id} href={`#${item.id}`} className={activeSection === item.id ? "nav-active" : ""}>{item.label}{activeSection === item.id && <motion.span layoutId="nav-indicator" className="nav-indicator" />}</a>)}</nav><div className="header-actions"><span className="availability"><i /> DISPONIBLE PARA PROYECTOS</span><button className="theme-toggle" aria-label={dark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"} onClick={() => setDark(!dark)}>{dark ? <Sun size={16} /> : <Moon size={16} />}</button><a href="#contacto" className="header-contact">HABLEMOS <ArrowUpRight size={14} /></a></div></header>
     <main>
-      <section className="hero section-wrap" id="inicio"><div className="hero-copy"><motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.45 }} className="hero-intro"><span className="eyebrow">DISEÑO + CÓDIGO + NARRATIVA</span><span className="hero-location">ARAGUA, VENEZUELA / TRABAJO GLOBAL</span></motion.div><motion.h1 style={{ y: heroY }} initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.38, duration: 0.55 }}>Hago que las<br /><span className="headline-outline">ideas</span> se <span className="headline-accent">sientan.</span></motion.h1><motion.div className="hero-bottom" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.62 }}><p>Desarrollo web full-stack y producción audiovisual. Creo experiencias digitales con <strong>estructura, carácter y una historia que contar.</strong></p><div className="hero-ctas"><a className="button-primary" href="#proyectos">VER PROYECTOS <ArrowDownRight size={16} /></a><a className="button-text" href="#contacto">CUÉNTAME TU IDEA <ArrowUpRight size={15} /></a></div></motion.div></div><motion.div className="hero-visual-slider" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.38, duration: 0.6 }}>
-  <div className="slider-track" style={{ transform: `translateX(-${heroVideoIndex * 100}%)` }}>
-    {videoSlides.map((video, i) => {
-      const isActive = i === heroVideoIndex
-      return (
-        <div
-          key={video.id}
-          className={`slider-slide ${isActive ? "active" : ""}`}
-          style={{ width: "100%", height: "100%" }}
-        >
-          <video
-            ref={(el) => { if (el && isActive) heroVideoRef.current = el }}
-            src={video.src}
-            className="video-thumb"
-            playsInline
-            muted={!isActive}
-            autoPlay={isActive}
-            loop
-            onPlay={() => { if (isActive) { setHeroVideoPlaying(true); toggleVideo(video.id) } }}
-            onPause={() => { if (isActive) setHeroVideoPlaying(false) }}
-          />
-          {heroVideoPlaying && heroVideoRef.current && heroVideoRef.current.paused && (
-            <div className="video-play-overlay" aria-label={`Reproducir ${video.title}`}>
-              <Play size={24} fill="currentColor" />
-            </div>
-          )}
+      <section className="hero section-wrap" id="inicio">
+        <div className="hero-copy">
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.45 }} className="hero-intro"><span className="eyebrow">DISEÑO + CÓDIGO + NARRATIVA</span><span className="hero-location">ARAGUA, VENEZUELA / TRABAJO GLOBAL</span></motion.div>
+          <motion.h1 style={{ y: heroY }} initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.38, duration: 0.55 }}>Hago que las<br /><span className="headline-outline">ideas</span> se <span className="headline-accent">sientan.</span></motion.h1>
+          <motion.div className="hero-bottom" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.62 }}>
+            <p>Desarrollo web full-stack y producción audiovisual. Creo experiencias digitales con <strong>estructura, carácter y una historia que contar.</strong></p>
+            <div className="hero-ctas"><a className="button-primary" href="#proyectos">VER PROYECTOS <ArrowDownRight size={16} /></a><a className="button-text" href="#contacto">CUÉNTAME TU IDEA <ArrowUpRight size={15} /></a></div>
+          </motion.div>
         </div>
-      )
-    })}
-  </div>
-  <div className="slider-dots">
-    {videoSlides.map((_, i) => (
-      <button key={i} className={`slider-dot ${i === heroVideoIndex ? "active" : ""}`} onClick={() => setHeroVideoIndex(i) } />
-    ))}
-  </div>
-  <button className="slider-arrow slider-prev" onClick={() => setHeroVideoIndex((prev) => (prev === 0 ? videoSlides.length - 1 : prev - 1))}>‹</button>
-  <button className="slider-arrow slider-next" onClick={() => setHeroVideoIndex((next) => (next === videoSlides.length - 1 ? 0 : next + 1))}>›</button>
-</motion.div><div className="hero-footnote"><span>SCROLL PARA EXPLORAR <ArrowDown size={13} /></span><span>INDEPENDIENTE · VENEZUELA</span></div></section>
+
+        {/* Clientes / Banners de Instagram */}
+        <div className="hero-clients">
+          <div className="hero-clients-label">CLIENTES</div>
+          <div className="hero-clients-grid">
+            {clients.map((client) => (
+              <a key={client.handle} href={`https://instagram.com/${client.handle}`} target="_blank" rel="noopener noreferrer" className="client-card">
+                <div className="client-image-wrap">
+                  <Image src={client.image} alt={`Perfil de Instagram ${client.name}`} fill className="client-image" sizes="(max-width: 600px) 100vw, 33vw" />
+                  <div className="client-overlay" />
+                </div>
+                <div className="client-info">
+                  <span className="client-handle">@{client.handle}</span>
+                  <h3 className="client-name">{client.name}</h3>
+                  <span className="client-bio">{client.bio}</span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
       <section className="projects-section section-wrap" id="proyectos"><div className="section-heading"><div><span className="eyebrow section-label">01 — SELECCIÓN 2024 / 25</span><h2>Trabajo <em>reciente.</em></h2></div><p>Dos disciplinas, una misma obsesión: hacer que cada detalle importe.</p></div><div className="filter-row" role="tablist" aria-label="Filtrar proyectos">{filters.map((item) => <motion.button role="tab" aria-selected={filter === item} key={item} className={`filter-pill ${filter === item ? "selected" : ""}`} onClick={() => setFilter(item)} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.96 }} transition={{ duration: 0.2 }}>{filter === item && <motion.span layoutId="filter-indicator" className="filter-indicator" transition={{ type: "spring", stiffness: 380, damping: 30 }} />}<span>{item}</span><span className="filter-count">{filterCounts[item]}</span></motion.button>)}</div><motion.div layout className="project-grid"><AnimatePresence mode="popLayout">{visibleProjects.map((project, index) => <ProjectCard project={project} index={index} key={project.id} />)}</AnimatePresence></motion.div><div className="projects-foot"><span>01—06 / PROYECTOS SELECCIONADOS</span><span>ACTUALIZADO · MAYO 2025</span></div></section>
       <section className="videos-section section-wrap" id="videos"><div className="section-heading"><div><span className="eyebrow section-label">04 — CONTENIDO AUDIOVISUAL</span><h2>Trabajo en <em>movimiento.</em></h2></div><p>Piezas de barbería y odontología producidas para redes sociales y clientes.</p></div><div className="video-grid">
   {videos.map((video) => (
