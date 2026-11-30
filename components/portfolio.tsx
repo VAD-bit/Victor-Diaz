@@ -1,7 +1,7 @@
 "use client"
 
 import Image from "next/image"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion"
 import { ArrowDown, ArrowDownRight, ArrowRight, ArrowUpRight, MessageCircle, Moon, Play, Sun } from "lucide-react"
 
@@ -86,16 +86,71 @@ export default function Portfolio() {
   const heroY = useTransform(scrollYProgress, [0, 0.5], [0, shouldReduceMotion ? 0 : 80])
 
   const visibleProjects = projects.filter((project) => filter === "Todo" || project.category === filter)
+  // Slides de video para el hero - usan los videos del portafolio
+  const [heroVideoIndex, setHeroVideoIndex] = useState(0)
+  const [heroVideoPlaying, setHeroVideoPlaying] = useState(false)
+  const heroVideoRef = useRef<HTMLVideoElement>(null)
+  const [heroAutoPlay, setHeroAutoPlay] = useState(true)
+
+  // Efecto: autoplay timer de 2 segundos
+  useEffect(() => {
+    if (!heroAutoPlay) return
+    const timer = setInterval(() => {
+      setHeroVideoIndex((prev) => (prev === videos.length - 1 ? 0 : prev + 1))
+    }, 2000)
+    return () => clearInterval(timer)
+  }, [heroAutoPlay])
+
+  // Cuando el video del hero termina de reproducirse, avanzar automatico
+  useEffect(() => {
+    if (!heroVideoPlaying || !heroVideoRef.current) return
+    heroVideoRef.current.onended = () => {
+      setHeroVideoIndex((prev) => (prev === videos.length - 1 ? 0 : prev + 1))
+    }
+    return () => {
+      if (heroVideoRef.current) {
+        heroVideoRef.current.onended = null
+      }
+    }
+  }, [heroVideoPlaying])
+
+  // Slides de video para el hero - mapeamos los videos disponibles
+  const videoSlides = videos.map((video, i) => ({
+    id: video.id,
+    title: video.title,
+    category: video.category,
+    src: video.src,
+    key: video.id,
+  }))
+
   const filterCounts = { "Todo": "06", "Web & Apps": "05", "Audiovisual & Motion": "01" }
   const [heroSlide, setHeroSlide] = useState(0)
+  const videoRefs = useRef<Record<string, HTMLVideoElement>>({})
+  const [pausedIds, setPausedIds] = useState(new Set(videos.map((v) => v.id)))
+  const [mutedIds, setMutedIds] = useState(new Set(videos.map((v) => v.id)))
 
-  const heroSlides = projects.map((project) => ({
-    id: project.id,
-    image: project.image!,
-    title: project.title,
-    url: project.url,
-    category: project.category,
-  }))
+  const toggleVideo = (id: string) => {
+    const el = videoRefs.current[id]
+    if (!el) return
+    const willPlay = el.paused
+    videos.forEach((v) => {
+      const other = videoRefs.current[v.id]
+      if (other) {
+        other.pause()
+        other.muted = true
+      }
+    })
+    if (willPlay) {
+      el.muted = false
+      el.play()
+      setPausedIds(new Set(videos.filter((v) => v.id !== id).map((v) => v.id)))
+      setMutedIds(new Set(videos.filter((v) => v.id !== id).map((v) => v.id)))
+    } else {
+      el.muted = true
+      setPausedIds(new Set(videos.map((v) => v.id)))
+      setMutedIds(new Set(videos.map((v) => v.id)))
+    }
+  }
 
   useEffect(() => {
     const timeout = window.setTimeout(() => {
@@ -116,36 +171,74 @@ export default function Portfolio() {
     <main>
       <section className="hero section-wrap" id="inicio"><div className="hero-copy"><motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.45 }} className="hero-intro"><span className="eyebrow">DISEÑO + CÓDIGO + NARRATIVA</span><span className="hero-location">ARAGUA, VENEZUELA / TRABAJO GLOBAL</span></motion.div><motion.h1 style={{ y: heroY }} initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.38, duration: 0.55 }}>Hago que las<br /><span className="headline-outline">ideas</span> se <span className="headline-accent">sientan.</span></motion.h1><motion.div className="hero-bottom" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.62 }}><p>Desarrollo web full-stack y producción audiovisual. Creo experiencias digitales con <strong>estructura, carácter y una historia que contar.</strong></p><div className="hero-ctas"><a className="button-primary" href="#proyectos">VER PROYECTOS <ArrowDownRight size={16} /></a><a className="button-text" href="#contacto">CUÉNTAME TU IDEA <ArrowUpRight size={15} /></a></div></motion.div></div><motion.div className="hero-visual-slider" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.38, duration: 0.6 }}>
   <div className="slider-track">
-    {heroSlides.map((slide, i) => (
-      <motion.div
-        key={slide.id}
-        className={`slider-slide ${i === heroSlide ? "active" : ""}`}
-        initial={{ opacity: 0, x: 20 }}
-        animate={{ opacity: 1, x: 0 }}
-        exit={{ opacity: 0, x: -20 }}
-        transition={{ duration: 0.4 }}
+    {videoSlides.map((video, i) => (
+      <div
+        key={video.id}
+        className={`slider-slide ${i === heroVideoIndex ? "active" : ""}`}
+        style={{ width: "100%", height: "100%" }}
       >
-        <a href={slide.url} target="_blank" rel="noopener noreferrer" className="slider-link">
-          <Image src={slide.image} alt={`Vista previa de ${slide.title}`} fill className="slider-image" sizes="(max-width: 800px) 100vw, 46vw" />
-          <div className="slider-overlay" />
-          <div className="slider-caption">
-            <span className="slider-category">{slide.category}</span>
-            <h3>{slide.title}</h3>
+        <video
+          ref={(el) => { if (el) heroVideoRef.current = el }}
+          src={video.src}
+          className="video-thumb"
+          playsInline
+          muted
+          autoPlay
+          loop
+          onPlay={() => { setHeroVideoPlaying(true); toggleVideo(video.id) }}
+          onPause={() => { setHeroVideoPlaying(false) }}
+        />
+        {heroVideoPlaying && heroVideoRef.current && heroVideoRef.current.paused && (
+          <div className="video-play-overlay" aria-label={`Reproducir ${video.title}`}>
+            <Play size={24} fill="currentColor" />
           </div>
-        </a>
-      </motion.div>
+        )}
+      </div>
     ))}
   </div>
   <div className="slider-dots">
-    {heroSlides.map((_, i) => (
-      <button key={i} className={`slider-dot ${i === heroSlide ? "active" : ""}`} onClick={() => setHeroSlide(i)} />
+    {videoSlides.map((_, i) => (
+      <button key={i} className={`slider-dot ${i === heroVideoIndex ? "active" : ""}`} onClick={() => setHeroVideoIndex(i) } />
     ))}
   </div>
-  <button className="slider-arrow slider-prev" onClick={() => setHeroSlide((prev) => (prev === 0 ? heroSlides.length - 1 : prev - 1))}>‹</button>
-  <button className="slider-arrow slider-next" onClick={() => setHeroSlide((next) => (next === heroSlides.length - 1 ? 0 : next + 1))}>›</button>
+  <button className="slider-arrow slider-prev" onClick={() => setHeroVideoIndex((prev) => (prev === 0 ? videoSlides.length - 1 : prev - 1))}>‹</button>
+  <button className="slider-arrow slider-next" onClick={() => setHeroVideoIndex((next) => (next === videoSlides.length - 1 ? 0 : next + 1))}>›</button>
 </motion.div><div className="hero-footnote"><span>SCROLL PARA EXPLORAR <ArrowDown size={13} /></span><span>INDEPENDIENTE · VENEZUELA</span></div></section>
       <section className="projects-section section-wrap" id="proyectos"><div className="section-heading"><div><span className="eyebrow section-label">01 — SELECCIÓN 2024 / 25</span><h2>Trabajo <em>reciente.</em></h2></div><p>Dos disciplinas, una misma obsesión: hacer que cada detalle importe.</p></div><div className="filter-row" role="tablist" aria-label="Filtrar proyectos">{filters.map((item) => <motion.button role="tab" aria-selected={filter === item} key={item} className={`filter-pill ${filter === item ? "selected" : ""}`} onClick={() => setFilter(item)} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.96 }} transition={{ duration: 0.2 }}>{filter === item && <motion.span layoutId="filter-indicator" className="filter-indicator" transition={{ type: "spring", stiffness: 380, damping: 30 }} />}<span>{item}</span><span className="filter-count">{filterCounts[item]}</span></motion.button>)}</div><motion.div layout className="project-grid"><AnimatePresence mode="popLayout">{visibleProjects.map((project, index) => <ProjectCard project={project} index={index} key={project.id} />)}</AnimatePresence></motion.div><div className="projects-foot"><span>01—06 / PROYECTOS SELECCIONADOS</span><span>ACTUALIZADO · MAYO 2025</span></div></section>
-      <section className="videos-section section-wrap" id="videos"><div className="section-heading"><div><span className="eyebrow section-label">04 — CONTENIDO AUDIOVISUAL</span><h2>Trabajo en <em>movimiento.</em></h2></div><p>Piezas de barbería y odontología producidas para redes sociales y clientes.</p></div><div className="video-grid">{videos.map((video) => <div className="video-card" key={video.id}><video src={video.src} className="video-thumb" loop muted playsInline preload="auto" /><div className="video-info"><span className="video-category">{video.category}</span><h3>{video.title}</h3></div></div>)}</div></section>
+      <section className="videos-section section-wrap" id="videos"><div className="section-heading"><div><span className="eyebrow section-label">04 — CONTENIDO AUDIOVISUAL</span><h2>Trabajo en <em>movimiento.</em></h2></div><p>Piezas de barbería y odontología producidas para redes sociales y clientes.</p></div><div className="video-grid">
+  {videos.map((video) => (
+    <div className="video-card" key={video.id} onClick={() => toggleVideo(video.id)}>
+      <video
+        ref={(el) => { if (el) videoRefs.current[video.id] = el }}
+        src={video.src}
+        className="video-thumb"
+        playsInline
+        muted
+        preload="auto"
+        onPlay={() => {
+          // El video empieza a reproducirse y quitamos el mute
+          if (videoRefs.current[video.id]) {
+            videoRefs.current[video.id].muted = false
+          }
+          setPausedIds((prev) => { const next = new Set(prev); next.delete(video.id); return next })
+        }}
+        onPause={() => {
+          // Al poner en pausa, volvemos a mutear
+          if (videoRefs.current[video.id]) {
+            videoRefs.current[video.id].muted = true
+          }
+          setPausedIds((prev) => { const next = new Set(prev); next.add(video.id); return next })
+        }}
+      />
+      {pausedIds.has(video.id) && (
+        <div className="video-play-overlay" aria-label={`Reproducir ${video.title}`}>
+          <Play size={30} fill="currentColor" />
+        </div>
+      )}
+      <div className="video-info"><span className="video-category">{video.category}</span><h3>{video.title}</h3></div>
+    </div>
+  ))}
+</div></section>
       <section className="approach-section section-wrap" id="enfoque"><div className="approach-top"><span className="eyebrow section-label">02 — CÓMO LO VEO</span><span className="approach-symbol">( ∴ )</span></div><div className="approach-content"><h2>El código da<br />forma. La imagen<br /><em>deja huella.</em></h2><div className="approach-aside"><p>Me muevo entre el detalle técnico y la intuición visual. No son dos mundos: son dos maneras de resolver la misma pregunta.</p><div className="approach-rule" /><div className="approach-principles"><div><span>01</span><p>Menos ruido.<br /><strong>Más intención.</strong></p></div><div><span>02</span><p>Lo funcional<br /><strong>también emociona.</strong></p></div></div><a href="#contacto" className="text-link">MI FORMA DE TRABAJAR <ArrowUpRight size={16} /></a></div></div><div className="approach-stamp"><span>BUEN TRABAJO</span><strong>SE NOTA</strong><span>EN LO QUE NO SE VE</span></div></section>
       <section className="contact-section section-wrap" id="contacto"><div className="contact-heading"><span className="eyebrow section-label">03 — EL SIGUIENTE PASO</span><h2>¿Qué tienes<br />en <em>mente?</em></h2><p>Cuéntame en qué estás trabajando. Lo demás lo vemos juntos.</p></div><div className="contact-action"><span className="eyebrow">CONTACTO DIRECTO · WHATSAPP</span><p>Una idea, una colaboración o simplemente una pregunta. Estoy a un mensaje de distancia.</p><a className="button-primary whatsapp-button" href={whatsappLink("Hola Víctor, vi tu portafolio y me gustaría hablar contigo sobre un proyecto.")} target="_blank" rel="noopener noreferrer">ESCRÍBEME POR WHATSAPP <MessageCircle size={17} /></a><span className="whatsapp-number">+58 412 463 371</span></div></section>
     </main><footer className="site-footer section-wrap"><BrandMark /><span>© 2026 VÍCTOR DÍAZ — HECHO CON INTENCIÓN.</span><a href="#inicio">VOLVER ARRIBA <ArrowUpRight size={13} /></a></footer>
